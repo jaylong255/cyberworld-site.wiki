@@ -262,7 +262,57 @@ aws cloudfront get-distribution --id E7VF**************
 
 ```
 
+## Error Pages
+
 ![image](https://github.com/user-attachments/assets/0c2bb6fb-7ddf-4031-984a-6f00638ebe29)
+
+### Mapping a custom error response for 403.
+
+![image](https://github.com/user-attachments/assets/bd296584-f869-4273-a530-ab24a16f5aab)
+
+### Mapping a custom error response for 404.
+
+![image](https://github.com/user-attachments/assets/790b83a8-7aa3-47ac-9ef0-d6d1449930f4)
+
+## Redirect Behavior
+
+### Adding a Function
+
+![image](https://github.com/user-attachments/assets/bc69e129-be22-404d-bef0-1a2f517c1e7b)
+![image](https://github.com/user-attachments/assets/cb9994e9-df4a-48e1-b22c-ca98fe972bb7)
+
+### Function Code
+
+```node
+function handler(event) {
+  var request = event.request;
+  var uri = request.uri;
+  
+  // Add a custom header for debugging
+  if (!request.headers['x-debug']) {
+    request.headers['x-debug'] = {value: 'Function executed'};
+  }
+
+  // Log the incoming URI
+  console.log('Incoming URI:', uri);
+  
+  // If the URI is the root, serve index.html
+  if (uri === '/') {
+    console.log('Serving index.html');
+    request.uri = '/index.html';
+  }
+  // If the URI doesn't have a file extension, append .html
+  else if (!uri.includes('.')) {
+    console.log('Appending .html to URI');
+    request.uri = uri + '.html';
+  }
+  
+  console.log('Final URI:', request.uri);
+  
+  return request;
+}
+
+```
 
 ## Greetings from Biomechanical Human-raptor AWS Chimera Support 
 ![image](https://github.com/user-attachments/assets/be261f9c-b0cc-4138-b6b4-d4c519f51228)
