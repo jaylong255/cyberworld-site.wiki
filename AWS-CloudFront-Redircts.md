@@ -1,0 +1,1 @@
+CloudFront is a great solution for hosting static websites, but the redirect rules can be confusing for smaller companies who do not have a dedicated development team or software engineer on staff.
