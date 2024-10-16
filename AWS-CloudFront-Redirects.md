@@ -17,6 +17,12 @@ Apart from some config that was pretty straightforward, I had to write a Cloudfr
 - I still need to harden the bucket policy. I configured it to allow public traffic and made the permission grants over-privileged for troubleshooting purposes.
 - They also need support for 301 redirects as well.
 
+## Steps to Perform Overview
+1. Add the custom error responses in the CDN distribution config for 403 and 404 to /404.html
+2. Create the Cloudfront Function as specified in the code above.
+3. Add the function association in the default cache behavior of the distribution.
+4. Disable static website hosting on the bucket. This is redundant and causes conflicts with the hosting provided by the cdn.
+
 ## Technical Specification
 
 ### CloudFront Distribution
@@ -281,8 +287,7 @@ aws cloudfront get-distribution --id E7VF**************
 ![image](https://github.com/user-attachments/assets/bc69e129-be22-404d-bef0-1a2f517c1e7b)
 ![image](https://github.com/user-attachments/assets/cb9994e9-df4a-48e1-b22c-ca98fe972bb7)
 
-### Function Code
-
+## Updating the 301 redirect
 ```node
 function handler(event) {
   var request = event.request;
@@ -295,6 +300,18 @@ function handler(event) {
 
   // Log the incoming URI
   console.log('Incoming URI:', uri);
+  
+  // 301 redirect from page 2 to page 1
+  if (uri === '/page2' || uri === '/page2.html') {
+    console.log('Redirecting from page 2 to page 1');
+    return {
+      statusCode: 301,
+      statusDescription: 'Moved Permanently',
+      headers: {
+        'location': { value: '/page1.html' }
+      }
+    };
+  }
   
   // If the URI is the root, serve index.html
   if (uri === '/') {
@@ -311,8 +328,9 @@ function handler(event) {
   
   return request;
 }
-
 ```
+
+https://github.com/jaylong255/cyberworld-site/pull/73#discussion_r1795598614
 
 ## Greetings from Biomechanical Human-raptor AWS Chimera Support 
 ![image](https://github.com/user-attachments/assets/be261f9c-b0cc-4138-b6b4-d4c519f51228)
